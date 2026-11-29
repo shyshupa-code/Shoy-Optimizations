@@ -1,0 +1,42 @@
+<Window x:Class="Shoy.Views.DialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="540" SizeToContent="Height" MaxHeight="680" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="Transparent" AllowsTransparency="True"
+        FontFamily="{StaticResource UiFont}" Foreground="{DynamicResource TextBrush}" TextOptions.TextFormattingMode="Display">
+    <Border Margin="20" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="14">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="28" ShadowDepth="4" Opacity="0.55" Color="Black"/>
+        </Border.Effect>
+        <Grid Margin="24,22,24,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="TitleText" Style="{StaticResource H2}" FontSize="18" TextWrapping="Wrap"/>
+            <TextBlock x:Name="MessageText" Grid.Row="1" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" LineHeight="20"/>
+            <Border x:Name="WarningBox" Grid.Row="2" Margin="0,14,0,0" Padding="12,10" CornerRadius="8" Background="{DynamicResource DangerDimBrush}" Visibility="Collapsed">
+                <TextBlock x:Name="WarningText" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}"/>
+            </Border>
+            <Border x:Name="DetailsBox" Grid.Row="3" Margin="0,14,0,0" Padding="12,8" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" Visibility="Collapsed">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="230">
+                    <ItemsControl x:Name="DetailsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="•" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12.5"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button x:Name="CancelButton" Content="Abbrechen" Margin="0,0,10,0" IsCancel="True" MinWidth="96" Click="OnCancel"/>
+                <Button x:Name="OkButton" Content="OK" Style="{StaticResource PrimaryButton}" IsDefault="True" MinWidth="110" Click="OnOk"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

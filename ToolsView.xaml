@@ -1,0 +1,180 @@
+<UserControl x:Class="Shoy.Views.ToolsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource PageStyle}">
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Tools" Style="{StaticResource H1}"/>
+            <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{Binding Status}"/>
+            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" Margin="0,16,0,0" VerticalAlignment="Stretch" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,14,0">
+
+                <!-- Bereinigung -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                <Button Content="Scannen" Command="{Binding ScanCleanupCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Ausgewählte bereinigen" Style="{StaticResource PrimaryButton}" Command="{Binding RunCleanupCommand}"/>
+                            </StackPanel>
+                            <TextBlock Text="Bereinigung" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock Text="Gelöscht werden nur Zwischenspeicher und temporäre Dateien – keine Systemdateien, keine Dokumente." Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                        <ItemsControl ItemsSource="{Binding Cleanup}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+                                        <CheckBox Style="{StaticResource CheckStyle}" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Top">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}"/>
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <TextBlock Grid.Column="1" Text="{Binding SizeText}" HorizontalAlignment="Right" Style="{StaticResource Muted}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Speicheranalyse -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Speicherplatz analysieren" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding AnalyzePath, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Grid.Column="1" Content="Analysieren" Command="{Binding AnalyzeCommand}" Margin="8,0,0,0"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Usage}" Margin="0,10,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                                        <ProgressBar Grid.Column="1" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Margin="10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" HorizontalAlignment="Right" Style="{StaticResource Muted}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Netzwerk -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Netzwerk" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding NetHost, UpdateSourceTrigger=PropertyChanged}" ToolTip="Adresse oder Hostname, z. B. 1.1.1.1 oder google.com"/>
+                            <Button Grid.Column="1" Content="Verbindung testen (12 Pings)" Command="{Binding NetTestCommand}" Margin="8,0,0,0"/>
+                        </Grid>
+                        <TextBlock Text="{Binding NetResult}" Margin="0,10,0,0" FontFamily="Cascadia Mono, Consolas" FontSize="12" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="DNS-Cache leeren" Command="{Binding FlushDnsCommand}" Margin="0,0,8,0"/>
+                            <Button Content="Netzwerk-Stack zurücksetzen" Style="{StaticResource DangerButton}" Command="{Binding ResetNetCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Energiepläne -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button Content="Aktualisieren" DockPanel.Dock="Right" Command="{Binding RefreshPlansCommand}" Padding="10,4" FontSize="12"/>
+                            <TextBlock Text="Energiepläne" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Plans}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,4">
+                                        <Button Content="Aktivieren" DockPanel.Dock="Right" Padding="12,4" FontSize="12"
+                                                Command="{Binding DataContext.ActivatePlanCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <TextBlock Text="{Binding ActiveText}" DockPanel.Dock="Right" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Spiele-Profile -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Spiele-Profile" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                        <TextBlock Text="Eigene Spiele bevorzugen: hohe CPU-Priorität und/oder die schnelle Grafikkarte, pro Programmdatei. Jedes Profil lässt sich wieder entfernen." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <CheckBox Style="{StaticResource CheckStyle}" IsChecked="{Binding NewGameCpu, Mode=TwoWay}" Content="Hohe CPU-Priorität" Margin="0,0,18,0"/>
+                            <CheckBox Style="{StaticResource CheckStyle}" IsChecked="{Binding NewGameGpu, Mode=TwoWay}" Content="Schnelle Grafikkarte" Margin="0,0,18,0"/>
+                            <Button Content="Spiel (.exe) wählen …" Command="{Binding AddGameCommand}"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Games}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,4">
+                                        <Button Content="Entfernen" DockPanel.Dock="Right" Padding="12,4" FontSize="12"
+                                                Command="{Binding DataContext.RemoveGameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}"/>
+                                            <TextBlock Text="{Binding ExePath}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Windows Update -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Windows Update" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding UpdateModeText}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+                        <WrapPanel>
+                            <Button Content="Standard" Command="{Binding UpdateModeCommand}" CommandParameter="default" Margin="0,0,8,8"/>
+                            <Button Content="Nur Sicherheitsupdates" Command="{Binding UpdateModeCommand}" CommandParameter="security" Margin="0,0,8,8"/>
+                            <Button Content="Automatische Updates aus" Style="{StaticResource DangerButton}" Command="{Binding UpdateModeCommand}" CommandParameter="off" Margin="0,0,8,8"/>
+                            <Button Content="Update-Komponenten zurücksetzen" Command="{Binding ResetWuCommand}" Margin="0,0,8,8"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- DNS und Explorer -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="DNS und Explorer" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                        <WrapPanel>
+                            <Button Content="DNS: Cloudflare" Command="{Binding DnsCommand}" CommandParameter="cloudflare" Margin="0,0,8,8"/>
+                            <Button Content="DNS: Google" Command="{Binding DnsCommand}" CommandParameter="google" Margin="0,0,8,8"/>
+                            <Button Content="DNS: Automatisch" Command="{Binding DnsCommand}" CommandParameter="auto" Margin="0,0,8,8"/>
+                            <Button Content="Explorer neu starten" Command="{Binding RestartExplorerCommand}" Margin="0,0,8,8"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Wartung -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Wartung und Reparatur" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                        <WrapPanel>
+                            <Button Content="Wiederherstellungspunkt erstellen" Style="{StaticResource PrimaryButton}" Command="{Binding RestorePointCommand}" Margin="0,0,8,8"/>
+                            <Button Content="Systemwiederherstellung öffnen" Command="{Binding OpenRestoreCommand}" Margin="0,0,8,8"/>
+                            <Button Content="Systemdateien prüfen (SFC)" Command="{Binding SfcCommand}" Margin="0,0,8,8"/>
+                            <Button Content="Windows-Abbild reparieren (DISM)" Command="{Binding DismCommand}" Margin="0,0,8,8"/>
+                            <Button Content="Standby-Liste leeren (RAM)" Command="{Binding PurgeStandbyCommand}" Margin="0,0,8,8"/>
+                            <Button Content="Protokollordner öffnen" Command="{Binding OpenLogsCommand}" Margin="0,0,8,8"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

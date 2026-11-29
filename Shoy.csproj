@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>shoy</AssemblyName>
+    <RootNamespace>Shoy</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA1416;CS1591;NU1701</NoWarn>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\shoy.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
+    <Product>shoy</Product>
+    <Company>shoy</Company>
+    <Description>shoy – Windows-Optimierung, Task Manager, Dienste und Autostart</Description>
+    <Version>9.0.0</Version>
+    <AssemblyVersion>9.0.0.0</AssemblyVersion>
+    <FileVersion>9.0.0.0</FileVersion>
+    <Copyright>shoy</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Shoy.Core\Shoy.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\shoy.ico" />
+    <Resource Include="Assets\shoy_mark.png" />
+    <Resource Include="Assets\shoy_logo.png" />
+  </ItemGroup>
+
+</Project>

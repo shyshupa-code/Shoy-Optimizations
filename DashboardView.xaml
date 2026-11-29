@@ -1,0 +1,126 @@
+<UserControl x:Class="Shoy.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Shoy.Controls"
+             Style="{StaticResource PageStyle}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="0,0,14,0">
+            <TextBlock Text="Dashboard" Style="{StaticResource H1}"/>
+            <TextBlock Margin="0,4,0,18" Style="{StaticResource Muted}">
+                <Run Text="{Binding Computer, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Os, Mode=OneWay}"/>
+            </TextBlock>
+
+            <!-- Statuskarten -->
+            <UniformGrid Columns="4">
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Prozessor" Style="{StaticResource Caption}"/>
+                        <Grid Height="112" Margin="0,8,0,8">
+                            <c:RingGauge Value="{Binding Cpu}" Brush="{DynamicResource AccentBrush}" Width="104" Height="104"/>
+                            <TextBlock Text="{Binding CpuText}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Text="{Binding CpuModel}" Style="{StaticResource Muted}" FontSize="11.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding CpuModel}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Arbeitsspeicher" Style="{StaticResource Caption}"/>
+                        <Grid Height="112" Margin="0,8,0,8">
+                            <c:RingGauge Value="{Binding Ram}" Brush="{DynamicResource SuccessBrush}" Width="104" Height="104"/>
+                            <TextBlock Text="{Binding Ram, StringFormat={}{0:0} %}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Text="{Binding RamText}" Style="{StaticResource Muted}" FontSize="11.5" TextWrapping="NoWrap"/>
+                        <TextBlock Text="{Binding RamAvail}" Style="{StaticResource Caption}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Grafikkarte" Style="{StaticResource Caption}"/>
+                        <Grid Height="112" Margin="0,8,0,8">
+                            <c:RingGauge Value="{Binding Gpu}" Brush="{DynamicResource WarningBrush}" Width="104" Height="104"/>
+                            <TextBlock Text="{Binding GpuText}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Text="{Binding GpuModel}" Style="{StaticResource Muted}" FontSize="11.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding GpuModel}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Datenträger-Aktivität" Style="{StaticResource Caption}"/>
+                        <Grid Height="112" Margin="0,8,0,8">
+                            <c:RingGauge Value="{Binding Disk}" Brush="{DynamicResource DangerBrush}" Width="104" Height="104"/>
+                            <TextBlock Text="{Binding DiskText}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Text="Live-Auslastung (alle Laufwerke)" Style="{StaticResource Muted}" FontSize="11.5" TextWrapping="NoWrap"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Diagramme -->
+            <UniformGrid Columns="2" Margin="0,12,0,0">
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <DockPanel><TextBlock Text="CPU-Verlauf" Style="{StaticResource H2}"/><TextBlock Text="{Binding CpuText}" HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/></DockPanel>
+                        <c:Sparkline Values="{Binding CpuHistory}" MaxValue="100" LineBrush="{DynamicResource AccentBrush}" Height="130" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel><TextBlock Text="RAM-Verlauf" Style="{StaticResource H2}"/><TextBlock Text="{Binding RamText}" HorizontalAlignment="Right" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold"/></DockPanel>
+                        <c:Sparkline Values="{Binding RamHistory}" MaxValue="100" LineBrush="{DynamicResource SuccessBrush}" Height="130" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Details und Aktionen -->
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                        <TextBlock Text="System" Style="{StaticResource H2}" Grid.ColumnSpan="2" Margin="0,0,0,10"/>
+                        <TextBlock Grid.Row="1" Text="Windows" Style="{StaticResource Muted}" Margin="0,3,16,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Os}" TextWrapping="Wrap" Margin="0,3"/>
+                        <TextBlock Grid.Row="2" Text="Laufzeit" Style="{StaticResource Muted}" Margin="0,3,16,3"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Uptime}" Margin="0,3"/>
+                        <TextBlock Grid.Row="3" Text="Prozesse" Style="{StaticResource Muted}" Margin="0,3,16,3"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,3"><Run Text="{Binding Procs, Mode=OneWay}"/><Run Text="  ·  " Foreground="{DynamicResource MutedBrush}"/><Run Text="{Binding Threads, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}"/></TextBlock>
+                        <TextBlock Grid.Row="4" Text="Netzwerk" Style="{StaticResource Muted}" Margin="0,3,16,3"/>
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Net}" Margin="0,3"/>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Grid.Column="1" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Datenträger" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                        <ItemsControl ItemsSource="{Binding Drives}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,12">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding UsedPercent, StringFormat={}{0:0} %}" DockPanel.Dock="Right" Foreground="{DynamicResource MutedBrush}"/>
+                                            <TextBlock><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  " /><Run Text="{Binding Label, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}"/></TextBlock>
+                                        </DockPanel>
+                                        <ProgressBar Value="{Binding UsedPercent, Mode=OneWay}" Maximum="100" Margin="0,6,0,4" Foreground="{Binding UsedPercent, Converter={StaticResource LoadBrush}}"/>
+                                        <TextBlock Text="{Binding Text}" Style="{StaticResource Caption}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Grid.Column="2">
+                    <StackPanel>
+                        <TextBlock Text="Schnellaktionen" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                        <Button Content="Wiederherstellungspunkt erstellen" Style="{StaticResource PrimaryButton}" Command="{Binding RestorePointCommand}" Margin="0,0,0,8"/>
+                        <Button Content="Temporäre Dateien löschen" Command="{Binding CleanTempCommand}" Margin="0,0,0,8"/>
+                        <Button Content="Task Manager öffnen" Command="{Binding OpenTaskManagerCommand}" Margin="0,0,0,8"/>
+                        <Button Content="Bereinigung &amp; Tools" Command="{Binding OpenToolsCommand}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

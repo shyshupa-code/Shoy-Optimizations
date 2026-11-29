@@ -1,0 +1,46 @@
+<UserControl x:Class="Shoy.Views.SystemInfoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource PageStyle}">
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Systeminformationen" Style="{StaticResource H1}"/>
+                <TextBlock Text="Alle Werte werden live von Windows (WMI) gelesen." Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="In Zwischenablage kopieren" Command="{Binding CopyCommand}" Margin="0,0,8,0"/>
+                <Button Content="Aktualisieren" Command="{Binding RefreshCommand}"/>
+            </StackPanel>
+        </Grid>
+        <ScrollViewer Grid.Row="1" Margin="0,16,0,0" VerticalAlignment="Stretch" VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <TextBlock Text="Informationen werden gelesen …" Style="{StaticResource Muted}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                <ItemsControl ItemsSource="{Binding Sections}" Margin="0,0,14,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" Margin="0,0,0,10" Foreground="{DynamicResource AccentBrush}"/>
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,3">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,0,12,0"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

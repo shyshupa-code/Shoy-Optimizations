@@ -1,0 +1,98 @@
+<UserControl x:Class="Shoy.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource PageStyle}">
+    <UserControl.Resources>
+        <Style x:Key="SwatchStyle" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Width="34" Height="34" Background="Transparent">
+                            <Ellipse x:Name="Ring" Stroke="Transparent" StrokeThickness="2"/>
+                            <Ellipse Fill="{Binding Hex}" Margin="5"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource TextBrush}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Einstellungen" Style="{StaticResource H1}"/>
+            <TextBlock Text="{Binding VersionText}" Style="{StaticResource Muted}" Margin="0,4,0,18"/>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Darstellung" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                    <TextBlock Text="Akzentfarbe" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Accents}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <RadioButton GroupName="Accent" IsChecked="{Binding IsSelected, Mode=TwoWay}" Style="{StaticResource SwatchStyle}" ToolTip="{Binding Name}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Aktualisierungsintervall der Live-Anzeigen" Style="{StaticResource Caption}" Margin="0,16,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="0,5 s" GroupName="Interval" IsChecked="{Binding Interval500, Mode=TwoWay}" Style="{StaticResource SegmentStyle}"/>
+                        <RadioButton Content="1 s" GroupName="Interval" IsChecked="{Binding Interval1000, Mode=TwoWay}" Style="{StaticResource SegmentStyle}"/>
+                        <RadioButton Content="2 s" GroupName="Interval" IsChecked="{Binding Interval2000, Mode=TwoWay}" Style="{StaticResource SegmentStyle}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Sicherheit" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                    <DockPanel>
+                        <CheckBox Style="{StaticResource SwitchStyle}" DockPanel.Dock="Right" IsChecked="{Binding UnlockDangerous, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="Gefährliche Tweaks freischalten"/>
+                            <TextBlock Text="Standardmäßig gesperrt. Betrifft z. B. Spectre-Schutz aus, Dienste in großer Zahl deaktivieren, Apps entfernen. Jeder Tweak verlangt zusätzlich eine doppelte Bestätigung." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,20,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Leistung während shoy läuft" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                    <DockPanel Margin="0,0,0,14">
+                        <CheckBox Style="{StaticResource SwitchStyle}" DockPanel.Dock="Right" IsChecked="{Binding HoldTimer, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="Timer-Auflösung 0,5 ms halten"/>
+                            <TextBlock Text="Fordert die feinste Windows-Timerauflösung an, solange shoy geöffnet ist. Kann die Frametime-Konstanz verbessern, erhöht minimal den Stromverbrauch." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,20,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel>
+                        <CheckBox Style="{StaticResource SwitchStyle}" DockPanel.Dock="Right" IsChecked="{Binding AutoPurge, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="Standby-Liste automatisch leeren"/>
+                            <TextBlock Text="Leert den zwischengespeicherten Arbeitsspeicher, wenn weniger als 1 GB frei ist (höchstens einmal pro Minute)." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,20,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Info" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                    <TextBlock Text="{Binding AdminText}" Margin="0,0,0,6"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,12"><Run Text="Daten, Sicherungen und Protokolle: "/><Run Text="{Binding DataPath, Mode=OneWay}"/></TextBlock>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Protokollordner öffnen" Command="{Binding OpenLogsCommand}" Margin="0,0,8,0"/>
+                        <Button Content="Datenordner öffnen" Command="{Binding OpenDataCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,10 @@
+bin/
+obj/
+publish/
+TestResults/
+installer/output/
+.vs/
+*.user
+*.suo
+selftest.txt
+screenshot.png
