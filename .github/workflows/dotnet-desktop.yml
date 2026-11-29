@@ -36,7 +36,7 @@
 # For a complete CI/CD sample to get started with GitHub Action workflows for Desktop Applications,
 # refer to https://github.com/microsoft/github-actions-for-desktop-apps
 
-name: .NET Core Desktop
+name: Build EXE
 
 on:
   push:
@@ -45,10 +45,7 @@ on:
     branches: [ "main" ]
 
 env:
-  Solution_Name: shoy-optimizations.csproj
-  Test_Project_Path: shoy-optimizations.csproj
-  Wap_Project_Directory: .
-  Wap_Project_Path: shoy-optimizations.csproj
+  Project_Path: shoy-optimizations.csproj
 
 jobs:
   build:
@@ -60,44 +57,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Install .NET Core
+      - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
 
-      - name: Setup MSBuild.exe
-        uses: microsoft/setup-msbuild@v2
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.Project_Path }}
 
-      - name: Restore the application
-        run: msbuild $env:Solution_Name /t:Restore /p:Configuration=$env:Configuration
-        env:
-          Configuration: ${{ matrix.configuration }}
+      - name: Build project
+        run: dotnet build ${{ env.Project_Path }} --configuration ${{ matrix.configuration }} --no-restore
 
-      - name: Execute unit tests
-        run: dotnet test $env:Test_Project_Path --configuration ${{ matrix.configuration }} --no-restore
+      - name: Publish EXE
+        run: dotnet publish ${{ env.Project_Path }} --configuration ${{ matrix.configuration }} --runtime win-x64 --self-contained false --no-build --output ./publish/${{ matrix.configuration }}
 
-      - name: Decode the pfx
-        run: |
-          $pfx_cert_byte = [System.Convert]::FromBase64String("${{ secrets.Base64_Encoded_Pfx }}")
-          $certificatePath = Join-Path -Path $env:Wap_Project_Directory -ChildPath GitHubActionsWorkflow.pfx
-          [IO.File]::WriteAllBytes("$certificatePath", $pfx_cert_byte)
-
-      - name: Create the app package
-        run: msbuild $env:Wap_Project_Path /p:Configuration=$env:Configuration /p:UapAppxPackageBuildMode=$env:Appx_Package_Build_Mode /p:AppxBundle=$env:Appx_Bundle /p:PackageCertificateKeyFile=GitHubActionsWorkflow.pfx /p:PackageCertificatePassword=${{ secrets.Pfx_Key }}
-        env:
-          Appx_Bundle: Always
-          Appx_Bundle_Platforms: x86|x64
-          Appx_Package_Build_Mode: StoreUpload
-          Configuration: ${{ matrix.configuration }}
-
-      - name: Remove the pfx
-        run: Remove-Item -path $env:Wap_Project_Directory\GitHubActionsWorkflow.pfx
-
-      - name: Upload build artifacts
+      - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MSIX Package
-          path: ${{ env.Wap_Project_Directory }}\AppPackages
+          name: shoy-optimizations-exe-${{ matrix.configuration }}
+          path: ./publish/${{ matrix.configuration }}
