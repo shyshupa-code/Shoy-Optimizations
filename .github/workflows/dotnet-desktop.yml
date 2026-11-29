@@ -45,7 +45,7 @@ on:
     branches: [ "main" ]
 
 jobs:
-
+restore
   build:  shoy-optimizations.csproj
 
     strategy:
